@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI LLM Chess Web3 App</title>
+  <style>
+    body { font-family: sans-serif; background: #f7f7f7; text-align: center; }
+    #board { width: 480px; margin: 20px auto; }
+    button { margin-top: 10px; padding: 8px 16px; font-size: 1rem; }
+  </style>
+  <!-- Chessboard.js and Chess.js from CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.13.4/chess.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chessboard.js/1.0.0/js/chessboard-1.0.0.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/chessboard.js/1.0.0/css/chessboard-1.0.0.min.css"/>
+</head>
+<body>
+  <h1>♟ AI LLM Chess — Web3 Edition</h1>
+
+  <!-- Web3 Wallet Connect -->
+  <button id="connectWallet">🔗 Connect Wallet</button>
+
+  <!-- Chess Board -->
+  <div id="board"></div>
+
+  <!-- Game Controls -->
+  <button id="aiMove">🤖 AI Move</button>
+  <p id="status"></p>
+
+  <script>
+    // Initialize chess board and game state
+    const game = new Chess();
+    const board = Chessboard('board', {
+      draggable: true,
+      position: 'start',
+      onDrop: handleMove
+    });
+
+    function handleMove(source, target) {
+      const move = game.move({ from: source, to: target, promotion: 'q' });
+      if (move === null) return 'snapback';
+      updateStatus();
+    }
+
+    function updateStatus() {
+      let status = '';
+      if (game.in_checkmate()) status = 'Checkmate!';
+      else if (game.in_draw()) status = 'Draw!';
+      else status = (game.turn() === 'w' ? 'White' : 'Black') + ' to move';
+      document.getElementById('status').textContent = status;
+    }
+
+    // Placeholder: Call AI LLM backend for move suggestion
+    document.getElementById('aiMove').addEventListener('click', async () => {
+      const fen = game.fen();
+      // Example API POST to your LLM service
+      const response = await fetch('/api/ai-move', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fen })
+      });
+      const data = await response.json();
+      if (data.move) {
+        game.move(data.move);
+        board.position(game.fen());
+        updateStatus();
+      }
+    });
+
+    // Placeholder: Connect Web3 wallet
+    document.getElementById('connectWallet').addEventListener('click', async () => {
+      if (window.ethereum) {
+        try {
+          const accounts = await ethereum.request({ method: 'eth_requestAccounts' });
+          alert('Connected: ' + accounts[0]);
+        } catch (err) {
+          console.error(err);
+        }
+      } else {
+        alert('No Ethereum wallet found. Install MetaMask!');
+      }
+    });
+
+    updateStatus();
+  </script>
+</body>
+</html>
